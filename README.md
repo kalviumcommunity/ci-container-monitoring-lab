@@ -101,3 +101,14 @@ commit and redeploy, or rebuild from a previous tag:
 git revert <commit>          # revert a bad release
 docker compose up -d --build # redeploy the reverted version
 ```
+
+## Cloud Mapping (GCP)
+
+This local pipeline maps directly to a managed Google Cloud release flow:
+
+| Local Stage | Local Tooling | Cloud Equivalent (GCP) |
+|---|---|---|
+| **CI & Image Build** | GitHub Actions (`ci.yml`) + `docker build` | **Cloud Build** or **GitHub Actions** building the container image and pushing it to **Artifact Registry** (`<region>-docker.pkg.dev/<project>/<repo>/app:<tag>`). |
+| **Container Runtime & Deploy** | `docker compose up -d` on `localhost:8080` | **Cloud Run** (`gcloud run deploy --image ... --port 3000`) serving HTTPS traffic with automatic scaling, revision management, and zero-downtime rollouts. |
+| **Health Checks & Rollback** | `HEALTHCHECK` on `/health` + `git revert` | **Cloud Run** startup/liveness probes on `/health` + instant traffic splitting or rollback to a previous healthy **Cloud Run revision**. |
+| **Metrics & Dashboards** | Prometheus scraping `/metrics` + Grafana | **Cloud Monitoring** (with Managed Service for Prometheus or OpenTelemetry/Cloud Trace) collecting `/metrics` and displaying latency, request rate, and error-rate dashboards. |
